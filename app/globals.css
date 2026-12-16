@@ -2063,3 +2063,108 @@ tfoot td{
   .tt-bar > span{ flex-basis:100%; }
   .tt-bar button{ flex:1; }
 }
+
+/* ============================================================
+   ACCOUNTS — income statement and transactions
+   ============================================================ */
+
+.acct-nav .acct-year{
+  display:flex;
+  flex-direction:column;
+  min-width:150px;
+  padding:0 6px;
+  text-align:center;
+}
+.acct-year b{ font-family:var(--display); font-size:1.0625rem; color:#241B14; letter-spacing:.02em; }
+.acct-year small{ font-size:.6875rem; color:#7A6A59; }
+.acct-nav .acct-manage{ margin-left:auto; }
+
+.tot-patina .tot-v{ color:var(--patina-ink); }
+
+.acct-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin:26px 0 12px;
+}
+.acct-head .queue-head{ margin:0; }
+.acct-head-tx{ margin-top:38px; padding-top:22px; border-top:1px solid #D8CCB8; }
+.acct-add{ display:flex; gap:8px; }
+.acct-hint{ margin:0 0 14px; max-width:68ch; }
+
+.acct-table.acct-wide{ min-width:1180px; }
+.acct-table th:first-child,
+.acct-table td:first-child{ min-width:200px; }
+.acct-wide td:first-child,
+.acct-wide th:first-child{
+  position:sticky;
+  left:0;
+  z-index:1;
+  background:#fff;
+  box-shadow:1px 0 0 #EAE1D3;
+}
+.acct-wide th:first-child,
+.acct-wide tfoot td:first-child,
+.acct-wide .acct-total td:first-child,
+.acct-wide .acct-sect td{ background:#F4EEE3; }
+.acct-wide td.num{ padding-inline:10px; font-size:.8125rem; }
+
+.acct-sect td{
+  background:#F4EEE3;
+  font-family:var(--display);
+  font-size:.75rem;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--bronze-deep);
+  padding-block:9px;
+}
+.acct-line{ padding-left:26px !important; }
+.acct-line .chip{ margin-left:8px; }
+.acct-line small{ display:block; margin-top:2px; font-size:.6875rem; color:#A2907C; }
+.acct-quiet td{ color:#A2907C; }
+.acct-total td{ font-weight:700; color:#241B14; border-top:1px solid #D8CCB8; background:#FBF8F2; }
+td.zero{ color:#C9BBA6; }
+td.neg{ color:var(--oxide-ink); }
+td.pos{ color:var(--patina-ink); }
+.acct-profit td{ font-size:.9375rem; }
+
+.acct-filter{ max-width:320px; margin-bottom:12px; }
+
+.acct-tx tbody tr{ cursor:pointer; }
+.acct-tx tbody tr:hover td{ background:#FBF6EC; }
+.acct-date{ text-align:left !important; }
+.acct-desc{ max-width:320px; }
+.acct-desc .chip-link{ margin-left:8px; }
+.acct-ref{ color:#7A6A59; font-size:.8125rem; }
+.acct-edit{ background:none; border:0; padding:4px 0; cursor:pointer; }
+
+.acct-cat{ display:flex; gap:6px; align-items:center; }
+.acct-cat input{
+  flex:1;
+  min-width:0;
+  min-height:40px;
+  padding:0 11px;
+  font:inherit;
+  font-size:.9375rem;
+  background:#fff;
+  border:1px solid #D8CCB8;
+  border-radius:var(--r);
+  color:#241B14;
+}
+.acct-cat input:focus{ outline:2px solid var(--bronze); outline-offset:0; border-color:var(--bronze); }
+.acct-cat .btn-add{ min-height:40px; }
+.acct-cat-archived input{ color:#A2907C; text-decoration:line-through; }
+.acct-cat-new input{ border-style:dashed; }
+.btn-add.acct-del{ border-color:#E6BCB1; color:var(--oxide-ink); }
+.btn-add.acct-del:hover{ background:var(--oxide-bg); }
+.btn-add:disabled{ opacity:.5; cursor:default; }
+
+@media (max-width:560px){
+  .acct-nav .acct-manage{ margin-left:0; flex-basis:100%; }
+  .acct-nav .acct-year{ flex:1; min-width:0; }
+}
+.acct-table th.num,
+.acct-tx th.num{ text-align:right; }

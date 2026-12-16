@@ -16,6 +16,7 @@ export function StaffTabs({ role, pending }: { role: string; pending: number }) 
       ? [
           { href: '/staff/balances', label: 'Balances' },
           { href: '/staff/timetable', label: 'Timetable' },
+          { href: '/staff/accounts', label: 'Accounts' },
         ]
       : []),
   ]
