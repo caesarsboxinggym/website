@@ -585,6 +585,108 @@ button{ font:inherit; color:inherit; cursor:pointer; }
 @media (min-width:640px){ .offer{ grid-template-columns:repeat(2,1fr); } }
 @media (min-width:980px){ .offer{ grid-template-columns:repeat(3,1fr); } }
 
+/* --- coaches --- */
+
+.coaches{
+  display:grid;
+  gap:16px;
+  grid-template-columns:1fr;
+}
+
+.coach-group + .coach-group{ margin-top:36px; }
+.coach-group-name{
+  margin:0 0 14px;
+  font-family:var(--body);
+  font-weight:600;
+  font-size:.75rem;
+  text-transform:uppercase;
+  letter-spacing:.18em;
+  color:var(--bronze);
+}
+
+.coach{
+  display:flex;
+  flex-direction:column;
+  background:var(--ash);
+  border:1px solid var(--hairline);
+  border-top:2px solid var(--bronze-deep);
+  border-radius:var(--r);
+  overflow:hidden;
+}
+
+.coach-photo{ aspect-ratio:4/3; background:var(--ash-2); }
+.coach-photo img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 18%;
+  /* one photo is black and white, so both are — warmed toward the bronze */
+  filter:grayscale(1) sepia(.18) contrast(1.05);
+}
+
+.coach-body{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:22px 20px 24px;
+}
+.coach-body p{ margin:0; font-size:.9375rem; color:var(--muted); }
+
+.coach-name{
+  margin:0 0 2px;
+  font-family:var(--display);
+  font-weight:400;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  font-size:1.125rem;
+  color:var(--limestone-2);
+}
+.coach-name span{
+  display:block;
+  margin-top:4px;
+  font-family:var(--body);
+  font-size:.75rem;
+  letter-spacing:.14em;
+  color:var(--bronze);
+}
+
+@media (min-width:560px){
+  .coach{ flex-direction:row; }
+  .coach-photo{ flex:none; width:38%; aspect-ratio:auto; }
+}
+@media (min-width:980px){
+  /* three across; a row of two sits centred under them at the same card width */
+  .coaches{ grid-template-columns:repeat(6,1fr); }
+  .coach{ grid-column:span 2; flex-direction:column; }
+  .coaches-pair .coach:first-child{ grid-column:2 / span 2; }
+  .coach-photo{ width:auto; aspect-ratio:5/4; }
+}
+
+/* --- fight-night photos: landscape tiles, portrait ones two rows tall --- */
+
+.ring{
+  display:grid;
+  gap:8px;
+  grid-template-columns:repeat(2,1fr);
+  grid-auto-flow:dense;
+}
+
+.ring-shot{
+  position:relative;
+  aspect-ratio:3/2;
+  background:var(--ash-2);
+  border:1px solid var(--hairline);
+  border-radius:var(--r);
+  overflow:hidden;
+}
+.ring-tall{ grid-row:span 2; aspect-ratio:auto; }
+/* out of flow, so a portrait photo can't stretch the rows it spans */
+.ring-shot img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+
+@media (min-width:860px){
+  .ring{ grid-template-columns:repeat(4,1fr); gap:10px; }
+}
+
 /* --- pricing --- */
 
 .prices{

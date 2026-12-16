@@ -6,7 +6,79 @@ import { SiteHeader } from './components/site-header'
 import { Stars, Meander } from './components/stars'
 import Link from 'next/link'
 import { one } from '@/lib/pg'
-import { LOGO } from '@/lib/base'
+import { BASE, LOGO } from '@/lib/base'
+
+const COACHES: { name: string; founder?: boolean; tag?: string; photo: string; bio: string[] }[] = [
+  {
+    name: 'Coach Paddy',
+    founder: true,
+    tag: '“The Baddy”',
+    photo: 'coach-paddy.jpg',
+    bio: [
+      'Coach Paddy The Baddy is dedicated and passionate about helping people build confidence, improve fitness and reach their full potential – one tough session at a time!',
+      'Combining boxing fundamentals, functional fitness, strength and conditioning, Paddy delivers structured, engaging and challenging sessions tailored to individual abilities and goals.',
+      'Be warned – Paddy doesn’t believe in easy sessions. You’ll arrive with energy, leave with jelly legs and probably question your life choices somewhere around round three. But you’ll come back stronger, fitter and ready for more!',
+    ],
+  },
+  {
+    name: 'Coach Chipie',
+    founder: true,
+    tag: 'Adam',
+    photo: 'coach-chipie.jpg',
+    bio: [
+      'Coach Chipie is a professional and amateur boxing coach with a real eye for detail and a deep appreciation for the technical side of boxing.',
+      'With a strong focus on precision, technique and discipline, Chipie believes great boxing is about much more than simply throwing punches. From footwork, balance and defensive movement to timing, accuracy and combinations, every detail matters.',
+      'He believes in doing things properly, putting in the work and leaving the excuses at the door. After all, looking good in boxing gloves is one thing – knowing how to use them is another!',
+    ],
+  },
+  {
+    name: 'Coach Rodri',
+    founder: true,
+    photo: 'coach-rodri.jpg',
+    bio: [
+      'For Coach Rodri, boxing is more than just a sport – it’s about building character, confidence, discipline and respect, both inside and outside the ring.',
+      'As one of the founders of Caesar’s Boxing Gym, Rodri believes in creating more than just a place to train. Everyone who comes under our banner and walks through our doors is considered family. We stand together, support each other and celebrate every victory, no matter how big or small.',
+      'With a passionate, no-nonsense approach, Rodri believes hard work beats excuses, respect costs nothing and true strength is measured not by how hard you punch, but by how many times you get back up.',
+    ],
+  },
+  {
+    name: 'Coach Brandon',
+    photo: 'coach-brandon.jpg',
+    bio: [
+      'Brandon brings relentless intensity and sharp technical precision to every session. Known for breaking down the sweet science into actionable, effective habits, he builds his coaching from the ground up—emphasising balance, footwork, defence, and ring IQ over wild volume.',
+      'Expect high-tempo conditioning paired with focused pad work designed to push your limits and build real skill under pressure.',
+      'Whether you are stepping into the gym for the first time or sharpening your craft for the ring, Brandon’s demanding coaching style guarantees you will leave sharper, stronger, and completely spent.',
+    ],
+  },
+  {
+    name: 'Coach Jaden',
+    photo: 'coach-jaden.jpg',
+    bio: [
+      'With over 10 years of boxing experience, almost 50 amateur bouts, and a proven record of success at regional and national level, Jaden brings a wealth of knowledge, passion and experience to coaching the next generation of young boxers.',
+      'As an England representative for Team England, he understands the importance of discipline, dedication, teamwork and hard work. His aim is to pass these values on to children through fun, engaging and inclusive boxing sessions that help them develop both physically and mentally.',
+      'His coaching approach focuses on making fitness enjoyable by incorporating the latest fitness ideas, creative boxing drills, interactive games, challenges and age-appropriate activities. He wants every child to feel involved, motivated and excited to take part, while developing their coordination, balance, agility, speed, stamina and overall fitness.',
+    ],
+  },
+]
+
+const COACH_GROUPS = [
+  { label: 'Co-founders', list: COACHES.filter((c) => c.founder) },
+  { label: 'Coaches', list: COACHES.filter((c) => !c.founder) },
+]
+
+/** Fight-night photos in public/photos. `tall` ones are portrait and span two rows. */
+const RING = [
+  { file: 'ring-01.jpg', alt: 'A Caesar’s boxer coming out of the corner', tall: true },
+  { file: 'ring-02.jpg', alt: 'The referee raises a Caesar’s boxer’s hand' },
+  { file: 'ring-03.jpg', alt: 'A jab landing mid-round' },
+  { file: 'ring-04.jpg', alt: 'A Caesar’s boxer has his hand raised after a win', tall: true },
+  { file: 'ring-05.jpg', alt: 'A straight right from a Caesar’s boxer' },
+  { file: 'ring-06.jpg', alt: 'Trading jabs in the centre of the ring' },
+  { file: 'ring-07.jpg', alt: 'A long jab finding the guard' },
+  { file: 'ring-08.jpg', alt: 'Walking out to the ring on fight night' },
+  { file: 'ring-09.jpg', alt: 'A jab over the top' },
+  { file: 'ring-10.jpg', alt: 'Corner advice between rounds' },
+]
 
 const DAYS = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
@@ -212,6 +284,65 @@ export function Home() {
                 <div className="offer-card" key={c.slug}>
                   <span className="offer-name">{c.name}</span>
                   <p className="offer-copy">{c.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* COACHES */}
+        <section className="band" id="coaches">
+          <div className="shell">
+            <div className="band-head">
+              <p className="eyebrow">The coaches</p>
+              <h2 className="sect-title">Who you&rsquo;ll be training with</h2>
+            </div>
+
+            {COACH_GROUPS.map((g) => (
+              <div className="coach-group" key={g.label}>
+                <h3 className="coach-group-name">{g.label}</h3>
+                <div className={g.list.length === 2 ? 'coaches coaches-pair' : 'coaches'}>
+                  {g.list.map((c) => (
+                    <article className="coach" key={c.name}>
+                      <div className="coach-photo">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={`${BASE}/photos/${c.photo}`}
+                          alt={c.name}
+                          width={800}
+                          height={1000}
+                          loading="lazy"
+                        />
+                      </div>
+                      <div className="coach-body">
+                        <h4 className="coach-name">
+                          {c.name} {c.tag && <span>{c.tag}</span>}
+                        </h4>
+                        {c.bio.map((para, i) => (
+                          <p key={i}>{para}</p>
+                        ))}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* IN THE RING */}
+        <section className="band band-alt" id="ring">
+          <div className="shell">
+            <div className="band-head">
+              <p className="eyebrow">In the ring</p>
+              <h2 className="sect-title">Our fighters on fight night</h2>
+            </div>
+
+            <div className="ring">
+              {RING.map((r) => (
+                <div className={r.tall ? 'ring-shot ring-tall' : 'ring-shot'} key={r.file}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`${BASE}/photos/${r.file}`} alt={r.alt} loading="lazy" />
                 </div>
               ))}
             </div>

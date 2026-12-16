@@ -7,6 +7,7 @@ import { BASE, LOGO } from '@/lib/base'
 const LINKS = [
   { href: '/#classes', label: 'Timetable' },
   { href: '/#offer', label: 'What we do' },
+  { href: '/#coaches', label: 'Coaches' },
   { href: '/book', label: 'Book' },
   { href: '/#pricing', label: 'Pricing' },
   { href: '/#reviews', label: 'Reviews' },
