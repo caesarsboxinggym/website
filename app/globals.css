@@ -2270,3 +2270,26 @@ td.pos{ color:var(--patina-ink); }
 }
 .acct-table th.num,
 .acct-tx th.num{ text-align:right; }
+
+/* accounts — receipt photo */
+.field-label{
+  font-size:.625rem;
+  font-weight:700;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--bronze-deep);
+}
+.acct-receipt{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.acct-receipt img{
+  width:64px; height:64px;
+  object-fit:cover;
+  border:1px solid #D8CCB8;
+  border-radius:var(--r);
+  background:#fff;
+}
+.acct-receipt-file{ font-size:.875rem; font-weight:600; color:#241B14; margin-right:auto; overflow-wrap:anywhere; }
+.acct-receipt-note{ font-size:.75rem; color:#7A6A59; margin-right:auto; }
+.acct-receipt img + .acct-receipt-note{ margin-left:4px; }
+.btn-add.acct-snap{ min-height:46px; width:100%; border-style:dashed; font-size:.75rem; }
+.acct-chip-btn{ margin-left:8px; cursor:pointer; font:inherit; font-size:.625rem; font-weight:700; letter-spacing:.1em; }
+.acct-desc .chip-link + .chip-link{ margin-left:6px; }

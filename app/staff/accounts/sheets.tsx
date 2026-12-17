@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import {
   addCategory,
   deleteCategory,
@@ -11,7 +11,9 @@ import {
   type Category,
   type EntryDraft,
   type Kind,
+  type ReceiptChange,
 } from './actions'
+import { openReceipt } from './receipts'
 import { MONTH_NAMES, money, parsePounds, penceToInput } from './fy'
 
 export type Editing = { kind: Kind; entry: EntryDraft }
@@ -72,6 +74,8 @@ export function EntrySheet({
   const [description, setDescription] = useState(entry.description ?? '')
   const [reference, setReference] = useState(entry.reference ?? '')
   const [doc, setDoc] = useState(entry.document_url ?? '')
+  const [receipt, setReceipt] = useState<ReceiptChange>({ kind: 'keep' })
+  const fileInput = useRef<HTMLInputElement>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pending, start] = useTransition()
@@ -108,7 +112,8 @@ export function EntrySheet({
         description,
         reference,
         document_url: link,
-      })
+        receipt_path: entry.receipt_path,
+      }, receipt)
       if (!res.ok) return setError(res.error)
       const name = categories.find((c) => c.id === categoryId)?.name ?? ''
       onDone(`${isNew ? 'Added' : 'Saved'}: ${money(pence)} ${kind === 'expense' ? 'out' : 'in'}, ${name}.`)
@@ -119,7 +124,7 @@ export function EntrySheet({
     if (!entry.id) return
     const id = entry.id
     start(async () => {
-      const res = await deleteEntry(id)
+      const res = await deleteEntry(id, entry.receipt_path)
       if (!res.ok) return setError(res.error)
       onDone('Deleted.')
     })
@@ -205,8 +210,16 @@ export function EntrySheet({
         />
       </div>
 
+      <ReceiptField
+        saved={entry.receipt_path}
+        change={receipt}
+        onChange={setReceipt}
+        fileInput={fileInput}
+        onError={setError}
+      />
+
       <div className="field field-light">
-        <label htmlFor="le-doc">Receipt or invoice link</label>
+        <label htmlFor="le-doc">Or a link to it</label>
         <input
           id="le-doc"
           type="url"
@@ -251,6 +264,120 @@ export function EntrySheet({
       )}
     </Sheet>
   )
+}
+
+// =====================================================================
+// Receipt photo
+// =====================================================================
+
+function ReceiptField({
+  saved,
+  change,
+  onChange,
+  fileInput,
+  onError,
+}: {
+  saved: string | null
+  change: ReceiptChange
+  onChange: (c: ReceiptChange) => void
+  fileInput: React.RefObject<HTMLInputElement | null>
+  onError: (msg: string | null) => void
+}) {
+  const [opening, setOpening] = useState(false)
+  const picked = change.kind === 'replace' ? change.file : null
+  const preview = usePreview(picked)
+  const hasSaved = Boolean(saved) && change.kind === 'keep'
+
+  return (
+    <div className="field field-light">
+      <span className="field-label">Receipt photo</span>
+
+      {/* No `capture`: phones then offer the camera, the photo library and files. */}
+      <input
+        ref={fileInput}
+        type="file"
+        accept="image/*,application/pdf"
+        hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          e.target.value = ''
+          if (!file) return
+          onError(null)
+          onChange({ kind: 'replace', file })
+        }}
+      />
+
+      {picked ? (
+        <div className="acct-receipt">
+          {preview ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview} alt="The receipt to be attached" />
+          ) : (
+            <span className="acct-receipt-file">{picked.name}</span>
+          )}
+          <span className="acct-receipt-note">Attached when you save</span>
+          <button className="btn-add" type="button" onClick={() => fileInput.current?.click()}>
+            Change
+          </button>
+          <button className="btn-add acct-del" type="button" onClick={() => onChange({ kind: 'keep' })}>
+            Undo
+          </button>
+        </div>
+      ) : hasSaved ? (
+        <div className="acct-receipt">
+          <span className="acct-receipt-file">Receipt attached</span>
+          <button
+            className="btn-add"
+            type="button"
+            disabled={opening}
+            onClick={async () => {
+              setOpening(true)
+              const err = await openReceipt(saved!)
+              setOpening(false)
+              if (err) onError(err)
+            }}
+          >
+            {opening ? 'Opening…' : 'View'}
+          </button>
+          <button className="btn-add" type="button" onClick={() => fileInput.current?.click()}>
+            Replace
+          </button>
+          <button className="btn-add acct-del" type="button" onClick={() => onChange({ kind: 'remove' })}>
+            Remove
+          </button>
+        </div>
+      ) : (
+        <div className="acct-receipt">
+          <button className="btn-add acct-snap" type="button" onClick={() => fileInput.current?.click()}>
+            + Take or choose a photo
+          </button>
+          {change.kind === 'remove' && (
+            <>
+              <span className="acct-receipt-note">Removed when you save</span>
+              <button className="btn-add" type="button" onClick={() => onChange({ kind: 'keep' })}>
+                Undo
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** A thumbnail URL for a picked image, freed again when it changes. */
+function usePreview(file: File | null) {
+  const [url, setUrl] = useState<string | null>(null)
+  useEffect(() => {
+    if (!file || !file.type.startsWith('image/')) {
+      setUrl(null)
+      return
+    }
+    const u = URL.createObjectURL(file)
+    setUrl(u)
+    return () => URL.revokeObjectURL(u)
+  }, [file])
+  return url
 }
 
 // =====================================================================

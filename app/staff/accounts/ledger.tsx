@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { downloadCsv } from '@/lib/csv'
 import type { Category, Entry, Kind } from './actions'
 import { type Fy, money, monthShort, shortDate, todayIso } from './fy'
+import { openReceipt } from './receipts'
 import { CategoriesSheet, EntrySheet, type Editing } from './sheets'
 
 /** Gym takings from the payments table, keyed by the first day of the month. */
@@ -138,7 +139,7 @@ export function Ledger({
   function exportEntries() {
     downloadCsv(
       `caesars-transactions-${fy.from}-to-${fy.to}.csv`,
-      ['Date', 'Type', 'Category', 'Amount (£)', 'Description', 'Reference', 'Document'],
+      ['Date', 'Type', 'Category', 'Amount (£)', 'Description', 'Reference', 'Receipt photo', 'Document link'],
       [...shown].reverse().map((e) => {
         const c = catById.get(e.category_id)
         const signed = c?.kind === 'expense' ? -e.amount_pence : e.amount_pence
@@ -149,6 +150,7 @@ export function Ledger({
           (signed / 100).toFixed(2),
           e.description ?? '',
           e.reference ?? '',
+          e.receipt_path ? 'Yes' : '',
           e.document_url ?? '',
         ]
       })
@@ -170,6 +172,7 @@ export function Ledger({
         description: null,
         reference: null,
         document_url: null,
+        receipt_path: null,
       },
     })
   }
@@ -417,6 +420,19 @@ export function Ledger({
                     <td>{c?.name ?? '—'}</td>
                     <td className="acct-desc">
                       {e.description ?? ''}
+                      {e.receipt_path && (
+                        <button
+                          className="chip chip-link acct-chip-btn"
+                          type="button"
+                          onClick={async (ev) => {
+                            ev.stopPropagation()
+                            const err = await openReceipt(e.receipt_path!)
+                            if (err) flash(err)
+                          }}
+                        >
+                          Photo
+                        </button>
+                      )}
                       {e.document_url && (
                         <a
                           className="chip chip-link"
@@ -425,7 +441,7 @@ export function Ledger({
                           rel="noopener noreferrer"
                           onClick={(ev) => ev.stopPropagation()}
                         >
-                          Receipt
+                          Link
                         </a>
                       )}
                     </td>

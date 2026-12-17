@@ -18,7 +18,7 @@ async function fetchEntries(from: string, to: string) {
   for (let page = 0; ; page++) {
     const { data, error } = await supabase
       .from('ledger_entries')
-      .select('id, entry_date, category_id, amount_pence, description, reference, document_url')
+      .select('id, entry_date, category_id, amount_pence, description, reference, document_url, receipt_path')
       .gte('entry_date', from)
       .lte('entry_date', to)
       .order('entry_date', { ascending: false })
@@ -122,9 +122,10 @@ function AdminAccounts() {
             <>
               <h3>Not switched on yet</h3>
               <p>
-                The accounts tables are not in the database yet. Run{' '}
-                <code>supabase/migrations/0012_accounts.sql</code> in the Supabase SQL editor, then
-                reload this page.
+                The accounts are not fully set up in the database yet. Run{' '}
+                <code>supabase/migrations/0012_accounts.sql</code> and{' '}
+                <code>0013_receipt_photos.sql</code> in the Supabase SQL editor (whichever has not
+                been run yet), then reload this page.
               </p>
             </>
           ) : (
